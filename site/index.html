@@ -761,6 +761,12 @@
     .step.results-step{ display:none; }
     .step.results-step.visible{ display:block; }
     .step-body p.hint{ margin-bottom:8px; }
+    /* results: their own card, same look as the step cards (§3d) */
+    .results-card{ background:var(--bg-panel); border:1px solid var(--bezel-hi); border-radius:10px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,0.03), 0 6px 18px rgba(0,0,0,0.25); }
+    .run-row{ padding:10px 12px; }
+    .placeholder-result, .result-panel{ margin:0 12px 12px; }
+    .result-error{ margin:0 12px 12px; }
   }
   @media screen and (max-width:560px){ .step.step-airport{ padding:8px 10px; } }
   /* ==== end §3d ==== */
@@ -931,7 +937,7 @@
 <div class="rig">
   <div class="title-row">
     <h1>Weather History and Probability</h1>
-    <span class="ver mono">v0.24</span>
+    <span class="ver mono">v0.25</span>
   </div>
 
   <div class="purpose-line"><span class="purpose-label">Purpose of this app:</span>&nbsp; pull historical NOAA weather for any US, Mexican or Canadian airport and estimate the odds of favorable flying conditions — low cloud layer, VFR, fog, or convection — for a chosen date range and time window</div>
@@ -1065,6 +1071,7 @@
       </div>
     </div>
 
+    <div class="results-card">   <!-- §3d: results sit in their own card -->
     <div class="run-row">
       <button class="run" id="runBtn" disabled>Run analysis</button>
       <span class="run-status mono" id="runStatus"></span>
@@ -1129,6 +1136,7 @@
         <div class="temp-empty" id="tempEmpty"></div>
       </div>
     </div>
+    </div><!-- /results-card -->
 
   </div>
 
