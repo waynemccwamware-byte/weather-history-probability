@@ -730,6 +730,40 @@
   .cond-nav .btn{ padding:8px 14px; }
   .cond-pos{ font-size:11.5px; color:var(--text-muted); }
   html.modal-open, html.modal-open body{ overflow:hidden; }
+  /* ==== §3d Step cards: App Conventions, 01-Dec-2026. Keep last in this style block. ====
+     No outer box; circled number beside the title; card body uses the full width; little air. */
+  @media screen{
+    body{ padding-top:6px; }
+    .purpose-line{ margin-bottom:8px; }
+    .panel{ display:flex; flex-direction:column; gap:8px; }
+    .step{ display:block; position:relative; padding:10px 12px; background:var(--bg-panel);
+      border:1px solid var(--bezel-hi); border-radius:10px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,0.03), 0 6px 18px rgba(0,0,0,0.25); }
+    .step-num{ flex:none; width:22px; height:22px; margin:0; padding:0; background:none; display:inline-flex; align-items:center; justify-content:center;
+      font:500 11px 'IBM Plex Mono', monospace; color:var(--amber); border:1px solid var(--amber-dim); border-radius:50%; }
+    .step-head{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; margin-bottom:4px; }
+    .step-head h2{ margin:0; }
+    .step-sub{ font-size:11.5px; font-weight:400; color:var(--text-muted); }
+    /* older markup (number before .step-body): pin the number beside the title */
+    .step > .step-num{ position:absolute; left:12px; top:10px; }
+    .step > .step-num + .step-body > h2:first-of-type,
+    .step > .step-num + .step-body > .sec-head{ padding-left:30px; padding-top:2px; min-height:22px; }
+  }
+  @media screen and (max-width:560px){
+    body{ padding-top:20px; }   /* iPhone status-bar fade grays a title at 12 px (Control Panel v1.39, Weather v0.23) */
+    .step{ padding:8px 10px; }
+    .step > .step-num{ left:10px; top:8px; }
+  }
+  @media screen{
+    .panel{ background:none; border:0; border-radius:0; box-shadow:none; overflow:visible; }
+    .step:last-of-type{ border-bottom:1px solid var(--bezel-hi); }   /* undo the old divider rule */
+    .step.step-airport{ padding:10px 12px; }
+    .step.results-step{ display:none; }
+    .step.results-step.visible{ display:block; }
+    .step-body p.hint{ margin-bottom:8px; }
+  }
+  @media screen and (max-width:560px){ .step.step-airport{ padding:8px 10px; } }
+  /* ==== end §3d ==== */
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <!-- GGP-FOOTER-CSS START v1.16 · 25-Nov-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
@@ -897,25 +931,25 @@
 <div class="rig">
   <div class="title-row">
     <h1>Weather History and Probability</h1>
-    <span class="ver mono">v0.23</span>
+    <span class="ver mono">v0.24</span>
   </div>
 
   <div class="purpose-line"><span class="purpose-label">Purpose of this app:</span>&nbsp; pull historical NOAA weather for any US, Mexican or Canadian airport and estimate the odds of favorable flying conditions — low cloud layer, VFR, fog, or convection — for a chosen date range and time window</div>
 
   <div class="shared-banner" id="sharedBanner"></div>
 
-  <div class="demo-banner" id="demoBanner"><strong>DEMO MODE</strong> — dummy data, not real weather. Use this to check the app locally; the live site fetches from NOAA.</div>
+  <div class="demo-banner" id="demoBanner"><strong>Demo mode</strong> — dummy data, not real weather. Use this to check the app locally; the live site fetches from NOAA.</div>
 
   <div class="panel">
 
     <!-- Step 1: Airport -->
     <div class="step step-airport">
       <div class="step-body">
-        <h2>Airport</h2>
+        <div class="step-head"><div class="step-num">1</div><h2>Airport</h2></div>
         <p class="hint">Search by ICAO identifier, airport name or city. If the station has no usable weather history, we'll suggest a nearby station with a comparable microclimate.</p>
 
         <div class="compare-head">
-          <label class="small" for="airportInput">AIRPORT 1 <span class="compare-shade-note">(lighter bars)</span></label>
+          <label class="small" for="airportInput">Airport 1 <span class="compare-shade-note">(lighter bars)</span></label>
         </div>
         <div class="airport-search">
           <input type="text" id="airportInput" placeholder="e.g. KHAF, Half Moon Bay, MMLT, Loreto, CYVR" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
@@ -935,7 +969,7 @@
 
         <div class="compare-block" id="compareBlock">
           <div class="compare-head">
-            <label class="small" for="airportInputB">AIRPORT 2 <span class="compare-shade-note">(darker bars)</span></label>
+            <label class="small" for="airportInputB">Airport 2 <span class="compare-shade-note">(darker bars)</span></label>
           </div>
           <div class="airport-search">
             <input type="text" id="airportInputB" placeholder="(optional, e.g. KSJC)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
@@ -954,15 +988,15 @@
         </div>
 
         <div class="date-range">
-          <label class="small date-range-label">DATE RANGE FOR FETCHING DATA</label>
+          <label class="small date-range-label">Date range for fetching data</label>
           <div class="date-range-fields">
             <div class="date-field">
-              <label class="small">START</label>
+              <label class="small">Start</label>
               <div class="datefld"><span class="dtxt" id="startDateTxt"></span><input type="date" id="startDate" value="2021-01-01" aria-label="Start date"></div>
             </div>
             <div class="date-arrow">→</div>
             <div class="date-field">
-              <label class="small">END</label>
+              <label class="small">End</label>
               <div class="datefld"><span class="dtxt" id="endDateTxt"></span><input type="date" id="endDate" value="2025-12-31" aria-label="End date"></div>
             </div>
           </div>
@@ -982,7 +1016,7 @@
     <!-- Step 2: Results by (hidden until data is loaded) -->
     <div class="step results-step" id="resultsStep">
       <div class="step-body">
-        <h2>Results by</h2>
+        <div class="step-head"><div class="step-num">2</div><h2>Results by</h2></div>
         <p class="hint">How should the probability data be grouped?</p>
 
         <div class="radio-group" id="radioGroup">
@@ -1003,7 +1037,7 @@
         </div>
 
         <div class="month-picker" id="monthPickerWrap">
-          <label class="small">MONTH</label>
+          <label class="small">Month</label>
           <select id="monthPicker">
             <option value="1">January</option>
             <option value="2">February</option>
@@ -1021,7 +1055,7 @@
         </div>
 
         <div class="time-range">
-          <label class="small">TIME RANGE (LOCAL)</label>
+          <label class="small">Time range (local)</label>
           <div class="time-range-fields">
             <select id="startTime" aria-label="Start hour"></select>
             <span class="date-arrow">→</span>
@@ -1121,7 +1155,7 @@
   <div class="cond-dialog" role="dialog" aria-modal="true" aria-labelledby="condTitle">
     <div class="cond-head">
       <div class="cond-head-text">
-        <div class="cond-kicker mono">PROBABILITY OF</div>
+        <div class="cond-kicker mono">Probability of</div>
         <h3 class="cond-title" id="condTitle">—</h3>
         <div class="cond-desc" id="condDesc"></div>
       </div>
