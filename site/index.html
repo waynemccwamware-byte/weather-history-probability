@@ -934,6 +934,9 @@
 @media print{ .ggp-lang-switch{ display:none !important; } }
 </style>
 <!-- GGP-FOOTER-CSS END -->
+<style>/* 02-Dec-2026: same 12 px side margin in every app (title 16 px from the edge on a phone) */
+html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(12px, env(safe-area-inset-right)); }
+</style>
 </head>
 <body>
 
@@ -941,7 +944,7 @@
   <div class="ggp-nav-row"><nav id="ggpNav" class="ggp-nav" aria-label="GeezerGeek Pilot apps"></nav></div>
   <div class="title-row">
     <h1>Weather History and Probability</h1>
-    <span class="ver mono">v0.29</span>
+    <span class="ver mono">v0.30</span>
   </div>
 
   <div class="purpose-line"><span class="purpose-label">Purpose:</span> pull historical NOAA weather for any US, Mexican or Canadian airport and estimate the odds of favorable flying conditions — low cloud layer, VFR, fog, or convection — for a chosen date range and time window</div>
