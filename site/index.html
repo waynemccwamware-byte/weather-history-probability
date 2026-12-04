@@ -772,7 +772,7 @@
   /* ==== end §3d ==== */
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-<!-- GGP-FOOTER-CSS START v1.17 · 02-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-CSS START v1.18 · 04-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (function () {
   if (window.ggpLang) return;
@@ -915,6 +915,34 @@
 .ggp-footer .ggp-pill span{ text-wrap:balance; }
 @media (max-width:400px){ .ggp-footer .ggp-pill{ font-size:12px; padding:8px 12px; gap:6px; } }
 .ggp-footer a:focus-visible, .ggp-footer .ggp-pill:focus-visible{ outline:2px solid var(--ggp-amber); outline-offset:2px; }
+/* v1.18: floating Feedback button, bottom right (Wayne, 04-Dec-2026, after the Mexican Airstrips trial). Built by the
+   footer script. Phones: round icon only; wider: icon + "Feedback". Uses the page's tokens where it has them. */
+.ggp-fab-wrap{ position:fixed; z-index:2500; right:max(14px, env(safe-area-inset-right)); bottom:max(14px, calc(env(safe-area-inset-bottom) + 6px));
+  transition:opacity .2s ease, transform .2s ease; }
+.ggp-fab-wrap.off{ opacity:0; pointer-events:none; }
+.ggp-fab{ display:inline-flex; align-items:center; gap:7px; margin:0; padding:9px 16px 9px 14px; border:1px solid var(--amber-dim, #7a5a1e);
+  border-radius:22px; background:var(--bg-panel, #1b222c); color:var(--text-primary, #e7e4dc); cursor:pointer;
+  font:500 13px/1.2 'IBM Plex Sans', system-ui, -apple-system, sans-serif; box-shadow:0 6px 20px rgba(0,0,0,.45);
+  transition:border-color .15s ease, color .15s ease; -webkit-tap-highlight-color:transparent; }
+.ggp-fab svg{ width:17px; height:17px; flex-shrink:0; color:var(--amber, #f5a623); }
+.ggp-fab:hover{ border-color:var(--amber, #f5a623); color:var(--amber, #f5a623); }
+.ggp-fab:focus-visible, .ggp-fab-x:focus-visible{ outline:2px solid var(--amber, #f5a623); outline-offset:2px; }
+.ggp-fab-x{ position:absolute; top:-9px; left:-9px; width:22px; height:22px; padding:0; border-radius:50%;
+  border:1px solid var(--bezel-hi, #3a4454); background:var(--bg-deep, #10141a); color:var(--text-muted, #8b93a1);
+  font:13px/20px 'IBM Plex Sans', sans-serif; text-align:center; cursor:pointer; opacity:.85; }
+.ggp-fab-x:hover{ color:var(--text-primary, #e7e4dc); opacity:1; }
+.ggp-fab-note{ position:absolute; right:0; bottom:calc(100% + 10px); width:min(300px, calc(100vw - 28px)); padding:10px 12px;
+  border:1px solid var(--bezel-hi, #3a4454); border-radius:8px; background:var(--bg-panel, #1b222c); box-shadow:0 6px 20px rgba(0,0,0,.45);
+  font:12px/1.5 'IBM Plex Sans', system-ui, sans-serif; color:var(--text-muted, #8b93a1); }
+.ggp-fab-note b{ color:var(--text-primary, #e7e4dc); font-weight:500; user-select:all; }
+.ggp-fab-note button{ margin-left:8px; padding:3px 10px; border:1px solid var(--bezel-hi, #3a4454); border-radius:12px; background:transparent;
+  color:var(--amber, #f5a623); font:inherit; cursor:pointer; }
+@media (max-width:600px){
+  .ggp-fab{ width:46px; height:46px; padding:0; justify-content:center; border-radius:50%; }
+  .ggp-fab svg{ width:20px; height:20px; }
+  .ggp-fab .ggp-fab-label{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+}
+@media print{ .ggp-fab-wrap{ display:none !important; } }
 /* v1.17: the row at the top left that holds the ‹ All Apps › nav (ggp-nav.js); here so its height is set before the script runs */
 .ggp-nav-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:0 0 8px; min-height:28px; }
 @media print{ .ggp-nav-row{ display:none !important; } }
@@ -1153,8 +1181,8 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
 
   <div class="disclaimer"><span class="disclaimer-label">Disclaimer:</span> <span class="disclaimer-quote">&ldquo;There are three kinds of lies: lies, damned lies, and statistics.&rdquo;</span> &mdash; Mark Twain</div>
 
-  <!-- GGP-FOOTER START v1.17 · 02-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
-<footer class="ggp-footer">
+  <!-- GGP-FOOTER START v1.18 · 04-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
+<footer class="ggp-footer" data-ggp-app="Weather History and Probability">
   <div class="ggp-back"><a href="https://geezer-geek-pilot-control-panel.netlify.app/" data-es="&larr; Volver a las apps de GeezerGeek Pilot">&larr; Back to GeezerGeek Pilot Apps</a></div>
   <div class="ggp-credit">Wayne McClelland (<a href="https://geezer-geek-pilot-control-panel.netlify.app/airports/" target="_blank" rel="noopener" data-es="aeropuertos visitados">airports visited</a>), <a href="https://youtube.com/@GeezerGeekPilot" target="_blank" rel="noopener">GeezerGeek Pilot</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/reference" target="_blank" rel="noopener" data-es="Material de referencia">Reference Materials</a></div>
   <div class="ggp-actions">
@@ -3135,7 +3163,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
   window.wxDateTxt();
 })();
 </script>
-<!-- GGP-FOOTER-JS START v1.17 · 02-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-JS START v1.18 · 04-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (() => {
   if (window.__ggpFooter) return;
@@ -3175,37 +3203,132 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
   });
   // v1.6 feedback: any element with class ggp-feedback opens an email to Wayne naming its data-app.
   // If no email app takes over within ~1.5 s (page still focused), show the address with a Copy button.
-  document.addEventListener('click', (ev) => {
-    const btn = ev.target instanceof Element ? ev.target.closest('.ggp-feedback') : null;
-    if (!btn) return;
-    ev.preventDefault();
-    const addr = ['waynemcc', 'wamware.com'].join('@');
-    const app = btn.dataset.app || document.title;
-    const subject = 'GeezerGeek feedback: ' + app;
-    // v1.8: subject only, empty body (no page link or device string), per Wayne
+  // v1.18: one function for the footer pill (subject only, empty body, v1.8) and the floating button (adds a context line).
+  const ADDR = ['waynemcc', 'wamware.com'].join('@');
+  const sendFeedback = (app, body, showNote) => {
     let left = false;
     const onLeave = () => { left = true; };
     window.addEventListener('blur', onLeave, { once: true });
     document.addEventListener('visibilitychange', onLeave, { once: true });
-    window.location.href = 'mailto:' + addr + '?subject=' + encodeURIComponent(subject);
+    window.location.href = 'mailto:' + ADDR + '?subject=' + encodeURIComponent('GeezerGeek feedback: ' + app)
+      + (body ? '&body=' + encodeURIComponent(body) : '');
     setTimeout(() => {
       window.removeEventListener('blur', onLeave);
       document.removeEventListener('visibilitychange', onLeave);
       if (left || !document.hasFocus()) return;           // an email app opened
-      const host = btn.parentElement;
-      if (host.querySelector('.ggp-fb-note')) return;
       const note = document.createElement('div');
-      note.className = 'ggp-fb-note';
       note.setAttribute('role', 'status');
       note.innerHTML = L('No email app opened? Write to ', '¿No se abrió tu app de correo? Escribe a ') + '<b></b><button type="button">' + L('Copy address', 'Copiar dirección') + '</button>';
-      note.querySelector('b').textContent = addr;
+      note.querySelector('b').textContent = ADDR;
       note.querySelector('button').addEventListener('click', async (e) => {
-        try { await navigator.clipboard.writeText(addr); e.target.textContent = L('Copied', 'Copiada'); }
+        try { await navigator.clipboard.writeText(ADDR); e.target.textContent = L('Copied', 'Copiada'); }
         catch (err) { e.target.textContent = L('Select it above', 'Selecciónala arriba'); }
       });
-      host.appendChild(note);
+      showNote(note);
     }, 1500);
+  };
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target instanceof Element ? ev.target.closest('.ggp-feedback') : null;
+    if (!btn) return;
+    ev.preventDefault();
+    // v1.8: subject only, empty body (no page link or device string), per Wayne
+    sendFeedback(btn.dataset.app || document.title, '', (note) => {
+      const host = btn.parentElement;
+      if (host.querySelector('.ggp-fb-note')) return;
+      note.className = 'ggp-fb-note';
+      host.appendChild(note);
+    });
   });
+  // v1.18 floating Feedback button (Wayne, 04-Dec-2026; trial in Mexican Airstrips v1.19). Bottom right, above the page
+  // but under the apps' own pop-ups. × hides it for this browser session. Fades out while a Feedback pill or button is on
+  // screen (the footer's; the Control Panel's under its purpose line), while the map is expanded, or while a full-screen
+  // cover or dialog is up. Lifts above map controls and anything marked data-ggp-fab-avoid that it would cover.
+  // Its email ends with one context line (app and version, device, OS, browser, window size), which Wayne asked for.
+  (() => {
+    const ft = document.querySelector('.ggp-footer');
+    if (ft && ft.dataset.ggpFab === 'off') return;
+    try { if (sessionStorage.getItem('ggpFabHidden') === '1') return; } catch (e) { /* storage blocked: show it */ }
+    const wrap = document.createElement('div');
+    wrap.className = 'ggp-fab-wrap off';
+    wrap.innerHTML = '<button class="ggp-fab" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="ggp-fab-label"></span></button>'
+      + '<button class="ggp-fab-x" type="button">×</button>';
+    const fab = wrap.firstChild, x = wrap.lastChild;
+    fab.querySelector('.ggp-fab-label').textContent = L('Feedback', 'Comentarios');
+    fab.title = L('Feedback to GeezerGeek Pilot (opens your email app)', 'Comentarios a GeezerGeek Pilot (abre tu app de correo)');
+    fab.setAttribute('aria-label', fab.title);
+    x.title = L('Hide this button until you next open the app', 'Ocultar este botón hasta que vuelvas a abrir la app');
+    x.setAttribute('aria-label', x.title);
+    document.body.appendChild(wrap);
+    const seen = new Set();
+    let raf = 0;
+    const soon = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }); soon();
+    }) : null;
+    const watch = () => { if (io) document.querySelectorAll('.ggp-feedback').forEach((b) => { if (!b.dataset.ggpFabSeen) { b.dataset.ggpFabSeen = '1'; io.observe(b); } }); };
+    const covered = () => {   // a full-screen cover, an open dialog or an expanded map is up
+      if (document.body.classList.contains('map-big') || document.querySelector('dialog[open]')) return true;
+      let el = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+      for (; el && el !== document.body; el = el.parentElement) {
+        if (getComputedStyle(el).position === 'fixed') { const b = el.getBoundingClientRect(); return b.width > innerWidth * 0.6 && b.height > innerHeight * 0.6; }
+      }
+      return false;
+    };
+    function update() {
+      watch();
+      const off = [...seen].some((b) => b.isConnected && b.offsetParent) || covered();
+      wrap.classList.toggle('off', off);
+      if (off) { const n = wrap.querySelector('.ggp-fab-note'); if (n) n.remove(); }
+      wrap.style.transform = '';
+      if (off) return;
+      const r = fab.getBoundingClientRect();
+      let lift = 0;
+      document.querySelectorAll('.leaflet-control, .maplibregl-ctrl, [data-ggp-fab-avoid]').forEach((c) => {
+        const b = c.getBoundingClientRect();
+        if (b.width && b.height && b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom) lift = Math.max(lift, r.bottom - b.top + 8);
+      });
+      if (lift) wrap.style.transform = 'translateY(-' + Math.round(lift) + 'px)';
+    }
+    addEventListener('scroll', soon, { passive: true });
+    addEventListener('resize', soon);
+    setInterval(soon, 700);   // catches pop-ups opening and pills an app draws later
+    setTimeout(soon, 300);
+    x.addEventListener('click', () => {
+      try { sessionStorage.setItem('ggpFabHidden', '1'); } catch (e) { /* hidden until reload */ }
+      wrap.remove();
+    });
+    const context = () => {
+      const ua = navigator.userAgent;
+      const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      let dev = 'Computer', os = '', m;
+      if (/iPhone/.test(ua)) dev = 'iPhone';
+      else if (ipad) dev = 'iPad';
+      else if (/Android/.test(ua)) dev = /Mobile/.test(ua) ? 'Android phone' : 'Android tablet';
+      else if (/Macintosh/.test(ua)) dev = 'Mac';
+      else if (/Windows/.test(ua)) dev = 'Windows';
+      if ((dev === 'iPhone' || dev === 'iPad') && (m = /OS (\d+)[_.](\d+)/.exec(ua))) os = 'iOS ' + m[1] + '.' + m[2];
+      else if ((m = /Android (\d+(\.\d+)?)/.exec(ua))) os = 'Android ' + m[1];
+      const br = /Edg/.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : '';
+      const home = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+      const verEl = document.querySelector('.ver');
+      const ver = verEl ? verEl.textContent.trim() : '';
+      const f = document.querySelector('.ggp-footer');
+      const app = (f && f.dataset.ggpApp) || document.title;
+      return [app + (/^v\d/.test(ver) ? ' ' + ver : ''), [dev, os].filter(Boolean).join(' '), home ? 'Home Screen app' : br,
+              innerWidth + '×' + innerHeight].filter(Boolean).join(' · ');
+    };
+    fab.addEventListener('click', () => {
+      const f = document.querySelector('.ggp-footer');
+      // The first line holds a zero-width space so mail apps keep the blank lines above the context line
+      // (iPhone Gmail drops leading blank lines, which put the cursor on the context line, trial 04-Dec-2026).
+      sendFeedback((f && f.dataset.ggpApp) || document.title, '\u200B\n\n\n— ' + context(), (note) => {
+        if (wrap.querySelector('.ggp-fab-note')) return;
+        note.className = 'ggp-fab-note';
+        wrap.appendChild(note);
+        setTimeout(() => note.remove(), 12000);
+      });
+    });
+  })();
   // v1.12: every app also hits one shared Tally counter, so its `visitor` = unique visitors across all apps
   // (the Open Counts page shows it as "unique since 10-Nov-2026"). Pages that are not apps carry
   // data-ggp-all="off" on their footer. The Quiz draws its footer later, so a missing footer still counts.
