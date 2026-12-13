@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<!-- Weather History and Probability v0.31 (12-Dec-2026, via Netlify preview; App Conventions §3j, Wayne): the airport search also asks OurAirports (netlify/functions/ourairports.js, copy of Fly the Route's) by code and by name, so private US fields (0CA3) and airports anywhere (LOWI) are found; a code typed and fetched without picking a row gets its position there too; stale answers dropped (per-slot sequence). -->
+<!-- Weather History and Probability v0.31 (12/13-Dec-2026, via Netlify preview; App Conventions §3j, Wayne): both airport fields are the GeezerGeek Pilot shared airport field (ggp-airport.js from the Control Panel): FAA, openAIP, OurAirports and AFAC by code or name, one list, so private US fields (0CA3), AFAC airstrips (XSQA) and airports anywhere (LOWI) are found; the station is found from the airport's position. airports.json still marks airports without weather history (0Q5) and gives their proxies. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Weather History and Probability</title>
+<script src="https://geezer-geek-pilot-control-panel.netlify.app/ggp-airport.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1177,7 +1178,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
   </div>
 
   <div class="sources">
-    <span class="sources-label">Data source:</span> NOAA NCEI Global Historical Climatology Network-hourly (GHCNh) station observations — <a href="https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly" target="_blank" rel="noopener">ncei.noaa.gov</a>. GHCNh is worldwide; Mexican and Canadian stations come through the same feed as US ones. Sky-condition classification (CLR/FEW/SCT/BKN/OVC/VV) is parsed directly from each station's raw hourly fields. Mexican and Canadian airport list, and every other airport (private US fields, the rest of the world), looked up as you type: <a href="https://ourairports.com/data/" target="_blank" rel="noopener">OurAirports</a> (public domain).
+    <span class="sources-label">Data source:</span> NOAA NCEI Global Historical Climatology Network-hourly (GHCNh) station observations — <a href="https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly" target="_blank" rel="noopener">ncei.noaa.gov</a>. GHCNh is worldwide; Mexican and Canadian stations come through the same feed as US ones. Sky-condition classification (CLR/FEW/SCT/BKN/OVC/VV) is parsed directly from each station's raw hourly fields. Airports: the GeezerGeek Pilot shared airport search (FAA, openAIP, AFAC, and <a href="https://ourairports.com/data/" target="_blank" rel="noopener">OurAirports</a>, public domain).
   </div>
 
   <div class="disclaimer"><span class="disclaimer-label">Disclaimer:</span> <span class="disclaimer-quote">&ldquo;There are three kinds of lies: lies, damned lies, and statistics.&rdquo;</span> &mdash; Mark Twain</div>
@@ -1398,99 +1399,33 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       s.input.focus();
     });
 
-    s.input.addEventListener('input', () => {
-      // Accent-insensitive: "utqiagvik" finds Utqiaġvik, "queretaro" finds Querétaro.
-      const fold = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-      const q = fold(s.input.value.trim());
+    // v0.31 (App Conventions §3j, Wayne 13-Dec-2026): the GeezerGeek Pilot shared airport field (ggp-airport.js, Control Panel):
+    // FAA, openAIP, OurAirports and AFAC by code or name, one list, as every app. Our own airports.json still says which
+    // airports have no weather history (0Q5 Shelter Cove and the like) and supplies proxies; any other airport is looked up
+    // by its position, as before.
+    const localOf = code => AIRPORTS.find(a => a.code === code || a.code === 'K' + code || (a.faa && a.faa === code));
+    const choose = (code, row) => {
       clearSlotPick(s);
-      updateFetchButtonState();
-      s.clearBtn.classList.toggle('visible', s.input.value.length > 0);
-      if (!q) { s.suggestionsEl.classList.remove('visible'); return; }
-
-      // Alaska/Hawaii airports are listed under their ICAO code (PAYA, PHNL);
-      // their FAA ID (YAK) and the old K-prefixed form (KYAK) still find them.
-      const altIds = a => a.faa ? [a.faa.toLowerCase(), 'k' + a.faa.toLowerCase()] : [];
-      // Rank: exact ID (incl. FAA/old-K form) → airport name match → city-only
-      // match; within each, ICAO-coded airports (4 letters) ahead of FAA-ID strips.
-      const rank = a => {
-        if (a.code.toLowerCase() === q || altIds(a).includes(q)) return 0;
-        const icaoBump = /^[A-Z]{4}$/.test(a.code) ? 0 : 0.5;
-        if (a.code.toLowerCase().includes(q) || altIds(a).some(id => id.includes(q))) return 1 + icaoBump;
-        if (fold(a.name).includes(q)) return 2 + icaoBump;
-        return 3 + icaoBump; // city only
-      };
-      const matches = AIRPORTS.filter(a =>
-        a.code.toLowerCase().includes(q) ||
-        (a._txt ??= fold(a.name + ' | ' + (a.city || ''))).includes(q) ||
-        altIds(a).some(id => id.includes(q))
-      ).map(a => ({ a, r: rank(a) })).sort((x, y) => x.r - y.r).map(x => x.a);
-
-      const rowHtml = a =>
-        `<div class="suggestion-row" data-idx="${AIRPORTS.indexOf(a)}">
-           <span class="code">${escapeHtml(a.code)}</span>
-           <span class="name">${escapeHtml(a.name)}${a.city ? ` (${escapeHtml(a.city)})` : ''}</span>
-         </div>`;
-      const paint = (list, pending) => {
-        if (!list.length) {
-          s.suggestionsEl.innerHTML = pending ? `<div class="suggestion-row no-match">Searching…</div>`
-            : `<div class="suggestion-row no-match">No airport found — you can still type any ICAO code and click Fetch below.</div>`;
-        } else s.suggestionsEl.innerHTML = list.slice(0, 60).map(rowHtml).join('');
-        s.suggestionsEl.classList.add('visible');
-      };
-      const exactLocal = matches.length && rank(matches[0]) === 0;
-      paint(matches, q.length >= 3 || (!exactLocal && /^[a-z0-9]{3,4}$/.test(q)));
-
-      // v0.31 (App Conventions §3j): OurAirports (netlify/functions/ourairports.js) adds what our list doesn't have:
-      // private US fields (0CA3) and airports anywhere in the world (LOWI), by code and by name. The station is then
-      // found from the airport's position, as for every other airport.
-      const seq = s.qSeq = (s.qSeq || 0) + 1, raw = s.input.value.trim();
-      const known = a => AIRPORTS.find(x => x.code === a.icao || x.code === 'K' + a.icao || (x.faa && x.faa === a.icao));
-      const adopt = a => {
-        const k = known(a); if (k) return k;
-        const n = { code: a.icao, name: a.name, city: [a.muni, a.country].filter(Boolean).join(', '), lat: a.lat, lon: a.lon, hasHistory: true, oa: true };
-        AIRPORTS.push(n); return n;
-      };
-      const asks = [];
-      if (!exactLocal && /^[a-z0-9]{3,4}$/.test(q)) asks.push(fetch('/.netlify/functions/ourairports?id=' + encodeURIComponent(q.toUpperCase())).then(r => r.json())
-        .then(d => d.found && d.airport ? [{ icao: d.airport.icao || d.airport.local || d.airport.gps || d.airport.ident, name: d.airport.name, muni: d.airport.muni, country: d.airport.country, lat: d.airport.lat, lon: d.airport.lon, code: true }] : []).catch(() => []));
-      if (q.length >= 3) asks.push(fetch('/.netlify/functions/ourairports?q=' + encodeURIComponent(raw)).then(r => r.json()).then(d => d.rows || []).catch(() => []));
-      if (!asks.length) return;
-      Promise.all(asks).then(lists => {
-        if (s.qSeq !== seq) return;   // a newer keystroke owns the list
-        const byCode = lists.length === 2 || (lists.length === 1 && lists[0][0] && lists[0][0].code) ? lists[0] : [];
-        const byName = lists.length === 2 ? lists[1] : (byCode.length ? [] : lists[0]);
-        const top = byCode.map(adopt), more = byName.filter(a => a.lat != null).map(adopt);
-        const out = [];
-        for (const a of [...top, ...matches, ...more]) if (!out.includes(a)) out.push(a);
-        paint(out, false);
-      });
-    });
-
-    s.suggestionsEl.addEventListener('click', (e) => {
-      const row = e.target.closest('.suggestion-row');
-      if (!row || row.classList.contains('no-match')) return;
-      // Index, not code: a few Alaska FAA IDs (e.g. CSR) repeat a Mexican local code.
-      const airport = AIRPORTS[parseInt(row.dataset.idx, 10)];
-      if (!airport) return;
-      s.input.value = `${airport.code} — ${airport.name}`;
-      s.customEl.value = '';
-      s.clearBtn.classList.add('visible');
       s.suggestionsEl.classList.remove('visible');
-
-      s.selectedStationId = null;
-      if (!airport.hasHistory) {
-        const intro = airport.code === '0Q5'
+      if (!code) { s.input.value = ''; s.clearBtn.classList.remove('visible'); updateFetchButtonState(); return; }
+      const loc = localOf(code), name = (row && row.name) || (loc && loc.name) || '';
+      s.input.value = name ? `${code} — ${name}` : code;
+      s.clearBtn.classList.add('visible');
+      if (loc && !loc.hasHistory) {
+        const intro = loc.code === '0Q5'
           ? `<span class="code">0Q5</span> (Shelter Cove) has no on-field weather station. Nearest stations with a comparable coastal/low-cloud-layer profile:`
-          : `<span class="code">${escapeHtml(airport.code)}</span> has no on-field weather station. Nearest airports with weather history:`;
-        showProxyChoices(s, intro, proxiesForAirport(airport));
-        s.selectedStation = null;
-        s.selectedCoords = null;
+          : `<span class="code">${escapeHtml(loc.code)}</span> has no on-field weather station. Nearest airports with weather history:`;
+        showProxyChoices(s, intro, proxiesForAirport(loc));
       } else {
-        s.selectedStation = airport.code;
-        s.selectedCoords = { lat: airport.lat, lon: airport.lon };
+        s.selectedStation = code;
+        const p = (row && row.lat != null) ? row : loc;
+        if (p && p.lat != null) s.selectedCoords = { lat: p.lat, lon: p.lon };
+        else GGPAirport.lookup(code).then(r => { if (r && r.lat != null && s.selectedStation === code) s.selectedCoords = { lat: r.lat, lon: r.lon }; }).catch(() => {});
       }
       updateFetchButtonState();
-    });
+    };
+    if (window.GGPAirport) GGPAirport.attach(s.input, { label: s === slotA ? 'Airport 1' : 'Airport 2', placeholder: s.input.placeholder,
+      get: () => s.input.value, set: choose });
 
     s.customEl.addEventListener('input', updateFetchButtonState);
 
@@ -1743,8 +1678,8 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       // v0.31: a code our list doesn't have (0CA3, LOWI): its position from OurAirports
       if (!exactMatch && /^[A-Z0-9]{3,4}$/.test(icao)) {
         try {
-          const d = await (await fetch('/.netlify/functions/ourairports?id=' + encodeURIComponent(icao))).json();
-          if (d.found && d.airport && d.airport.lat != null) coordsToUse = { lat: d.airport.lat, lon: d.airport.lon };
+          const r = window.GGPAirport ? await GGPAirport.lookup(icao) : null;
+          if (r && r.lat != null) coordsToUse = { lat: r.lat, lon: r.lon };
         } catch (e) { /* fall back to NOAA's name search below */ }
       }
     }
