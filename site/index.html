@@ -774,11 +774,41 @@
   /* ==== end §3d ==== */
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-<!-- GGP-FOOTER-CSS START v1.20 · 11-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-CSS START v1.21 · 13-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (function () {
+  if (window.ggpCount) return;
+  var h = location.hostname, why = '';
+  try {
+    var me = new URLSearchParams(location.search).get('ggp-me');
+    if (me === '1') localStorage.setItem('ggp-me', '1'); else if (me === '0') localStorage.removeItem('ggp-me');
+    if (me !== null && history.replaceState) {
+      var a = new URL(location.href); a.searchParams.delete('ggp-me');
+      history.replaceState(history.state, '', a.pathname + a.search + a.hash);
+    }
+    if (localStorage.getItem('ggp-me') === '1') why = 'me';
+  } catch (e) {}
+  if (location.protocol !== 'https:' || !/\.netlify\.app$/.test(h)) why = 'local';
+  else if (h.indexOf('--') >= 0) why = 'preview';
+  else if (navigator.webdriver) why = 'automated';
+  var mine = false;
+  try { mine = localStorage.getItem('ggp-me') === '1'; } catch (e) {}
+  window.ggpCount = { ok: !why, why: why, me: mine };
+  if (!why || !window.fetch) return;
+  var f = window.fetch;
+  window.fetch = function (input, init) {
+    try {
+      var u = typeof input === 'string' ? input : (input && input.url) || '';
+      if (u.indexOf('https://tally.yuki.sh/counters/') === 0 && init && String(init.method || '').toUpperCase() === 'POST')
+        return f.call(this, u, { cache: 'no-store' });   // read only: nothing counted
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+})();
+
+(function () {
   if (window.ggpLang) return;
-  var KEY = 'ggp-lang', I18N = false, SITES = ['geezer-geek-pilot-control-panel','weather-history-probability','digital-autopilots-quiz','tec-route-lookup','atc-chair-fly-trainer','days-flight-schedule','fuel-to-add','clearance-delivery','piston-ga-stats','claude-foreflight-primer','airfield-kml-builder','emergency-airstrips-mexico','tracking-piston-ga-accidents'];
+  var KEY = 'ggp-lang', I18N = false, SITES = ['geezer-geek-pilot-control-panel','weather-history-probability','digital-autopilots-quiz','tec-route-lookup','atc-chair-fly-trainer','days-flight-schedule','fuel-to-add','clearance-delivery','piston-ga-stats','claude-foreflight-primer','airfield-kml-builder','emergency-airstrips-mexico','tracking-piston-ga-accidents','calibrating-plan-to-actual','fly-the-route','fly-the-approach-at-any-airport'];
   var q = null, saved = null, lang, explicit = false;
   try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
   try { saved = localStorage.getItem(KEY); } catch (e) {}
@@ -796,11 +826,13 @@
               es: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'] };
   var ATTRS = ['title', 'placeholder', 'aria-label', 'alt', 'value', 'content'];
   var ours = function (host) { return SITES.indexOf(host.replace(/\.netlify\.app$/, '').replace(/^[a-z0-9-]+--/, '')) >= 0 && /\.netlify\.app$/.test(host); };
+  var markOnly = false;
   var withLang = function (href) {
     try {
       var u = new URL(href, location.href);
       if (!/^https?:$/.test(u.protocol) || !ours(u.hostname)) return href;
-      u.searchParams.set('lang', lang);
+      if (explicit || !markOnly) u.searchParams.set('lang', lang);
+      if (window.ggpCount && window.ggpCount.me) u.searchParams.set('ggp-me', '1');   // footer v1.21: the author's mark travels
       return u.toString();
     } catch (e) { return href; }
   };
@@ -862,13 +894,16 @@
     var b = t && t.closest('.ggp-lang-switch [data-ggp-lang]');
     if (b) { ev.preventDefault(); G.set(b.getAttribute('data-ggp-lang')); return; }
     // carry the choice to the suite's other sites (each keeps its own storage)
-    var a = explicit && t && t.closest('a[href]');
-    if (a) { var h = withLang(a.href); if (h !== a.href) a.href = h; }
+    var carry = explicit || (window.ggpCount && window.ggpCount.me);
+    var a = carry && t && t.closest('a[href]');
+    if (a) { markOnly = true; var h = withLang(a.href); markOnly = false; if (h !== a.href) a.href = h; }
   }, true);
   var links = function () {
-    if (!explicit) return;
+    if (!explicit && !(window.ggpCount && window.ggpCount.me)) return;
+    markOnly = true;
     var as = document.querySelectorAll('a[href]');
     for (var i = 0; i < as.length; i++) { var h = withLang(as[i].href); if (h !== as[i].href) as[i].href = h; }
+    markOnly = false;
   };
   document.addEventListener('DOMContentLoaded', function () { G.apply(); mark(); links(); });
   G.mark = mark;
@@ -1183,7 +1218,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
 
   <div class="disclaimer"><span class="disclaimer-label">Disclaimer:</span> <span class="disclaimer-quote">&ldquo;There are three kinds of lies: lies, damned lies, and statistics.&rdquo;</span> &mdash; Mark Twain</div>
 
-  <!-- GGP-FOOTER START v1.20 · 11-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
+  <!-- GGP-FOOTER START v1.21 · 13-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
 <footer class="ggp-footer" data-ggp-app="Weather History and Probability">
   <div class="ggp-back"><a href="https://geezer-geek-pilot-control-panel.netlify.app/" data-es="&larr; Volver a las apps de GeezerGeek Pilot">&larr; Back to GeezerGeek Pilot Apps</a></div>
   <div class="ggp-credit">Wayne McClelland (<a href="https://geezer-geek-pilot-control-panel.netlify.app/airports/" target="_blank" rel="noopener" data-es="aeropuertos visitados">airports visited</a>), <a href="https://youtube.com/@GeezerGeekPilot" target="_blank" rel="noopener">GeezerGeek Pilot</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/reference" target="_blank" rel="noopener" data-es="Material de referencia">Reference Materials</a></div>
@@ -3132,11 +3167,46 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
   window.wxDateTxt();
 })();
 </script>
-<!-- GGP-FOOTER-JS START v1.20 · 11-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-JS START v1.21 · 13-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (() => {
   if (window.__ggpFooter) return;
   window.__ggpFooter = true;
+  // v1.21 (Wayne, 13-Dec-2026): one sender for the Control Panel's /api/hit (App Conventions §6b). ev '' = this page was
+  // opened (sent with the Tally hits below); 'share-sheet' / 'share-copy' / 'share-email' / 'share-cancel' = how a tap on a
+  // Share pill (any .ggp-share button) ended. Sends the app's site name, a random id this browser keeps for this app (only
+  // a hash of it is stored), whether that id was just made, phone/tablet/desktop, Home Screen or browser, the referring
+  // site's host name and the language. Country, state and city come from Netlify's geolocation of the request; no address
+  // is stored. Sends nothing wherever window.ggpCount says not to count (previews, local copies, automation, ?ggp-me=1).
+  // On a Control Panel preview, ?ggp-count-test=1 sends to that preview's own /api/hit, which writes to a test store.
+  const ggpSend = (evName) => {
+    const gc = window.ggpCount || { ok: true };
+    const test = !gc.ok && gc.why === 'preview' && /[?&]ggp-count-test=1/.test(location.search);
+    if (!gc.ok && !test) return;
+    try {
+      let vid = '', fresh = 0;
+      try {
+        vid = localStorage.getItem('ggp-vid') || '';
+        if (!/^[0-9a-f]{16}$/.test(vid)) {
+          vid = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+          localStorage.setItem('ggp-vid', vid);
+          fresh = !evName && localStorage.getItem('ggp-vid') === vid ? 1 : 0;
+        }
+      } catch (e) { vid = ''; }
+      const ua = navigator.userAgent || '';
+      const dev = (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Android/.test(ua) && !/Mobile/.test(ua))) ? 'tablet'
+        : /iPhone|iPod|Android|Mobile/.test(ua) ? 'phone' : 'desktop';
+      const hs = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 1 : 0;
+      let ref = '';
+      try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+      const body = JSON.stringify({ app: location.hostname.split('.')[0].replace(/^[a-z0-9-]+--/, ''), ev: evName, vid, fresh, dev, hs, ref,
+        es: window.ggpLang && window.ggpLang.es ? 1 : 0 });
+      const url = (test ? location.origin + '/' : 'https://geezer-geek-pilot-control-panel.netlify.app/') + 'api/hit';
+      // text/plain body, so no CORS preflight; sendBeacon also survives the page closing or the mail app taking over
+      if (!(navigator.sendBeacon && navigator.sendBeacon(url, body)))
+        fetch(url, { method: 'POST', body, keepalive: true, mode: 'no-cors' }).catch(() => {});
+    } catch (e) { /* never block the app */ }
+  };
   // Every app's footer share button shares the Control Panel, not the app itself.
   // v1.15: shared from a Spanish page, the link carries ?lang=es (Spanish preview card, Control Panel opens in Spanish)
   const SHARE_URL   = 'https://geezer-geek-pilot-control-panel.netlify.app/' + (window.ggpLang && window.ggpLang.es ? '?lang=es' : '');
@@ -3160,13 +3230,15 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
     ev.preventDefault();
     if (navigator.share) {
       // v1.19: share sheet gets only title + link, so the message is just the preview card (Wayne, 10-Dec-2026); SHARE_TEXT stays for the email fallback
-      try { await navigator.share({ title: SHARE_TITLE, url: SHARE_URL }); return; }
-      catch (err) { if (err && err.name === 'AbortError') return; /* else fall through */ }
+      try { await navigator.share({ title: SHARE_TITLE, url: SHARE_URL }); ggpSend('share-sheet'); return; }
+      catch (err) { if (err && err.name === 'AbortError') { ggpSend('share-cancel'); return; } /* else fall through */ }
     }
     try {
       await navigator.clipboard.writeText(SHARE_URL);
       flash(btn);
+      ggpSend('share-copy');
     } catch (err) {
+      ggpSend('share-email');
       window.location.href = 'mailto:?subject=' + encodeURIComponent(SHARE_TITLE)
         + '&body=' + encodeURIComponent(SHARE_TEXT + ' ' + SHARE_URL);
     }
@@ -3311,6 +3383,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
     // v1.15: and, when the page opens in Spanish, wamware/ggp-es (opens in Spanish; its visitor = Spanish users)
     if (window.ggpLang && window.ggpLang.es)
       fetch('https://tally.yuki.sh/counters/wamware/ggp-es', { method: 'POST' }).catch(() => {});
+    ggpSend('');   // v1.21: where-from ping for this open (see ggpSend above)
   }
   // Open counter: shown only where the footer has #ggpCount (the Control Panel). Apps count silently.
   const countEl = document.getElementById('ggpCount');
