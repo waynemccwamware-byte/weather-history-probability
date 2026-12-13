@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Weather History and Probability v0.31 (12-Dec-2026, via Netlify preview; App Conventions §3j, Wayne): the airport search also asks OurAirports (netlify/functions/ourairports.js, copy of Fly the Route's) by code and by name, so private US fields (0CA3) and airports anywhere (LOWI) are found; a code typed and fetched without picking a row gets its position there too; stale answers dropped (per-slot sequence). -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -972,7 +973,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
   <div class="ggp-nav-row"><nav id="ggpNav" class="ggp-nav" aria-label="GeezerGeek Pilot apps"></nav></div>
   <div class="title-row">
     <h1>Weather History and Probability</h1>
-    <span class="ver mono">v0.30</span>
+    <span class="ver mono">v0.31</span>
   </div>
 
   <div class="purpose-line"><span class="purpose-label">Purpose:</span> pull historical NOAA weather for any US, Mexican or Canadian airport and estimate the odds of favorable flying conditions — low cloud layer, VFR, fog, or convection — for a chosen date range and time window</div>
@@ -987,7 +988,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
     <div class="step step-airport">
       <div class="step-body">
         <div class="step-head"><div class="step-num">1</div><h2>Airport</h2></div>
-        <p class="hint">Search by ICAO identifier, airport name or city. If the station has no usable weather history, we'll suggest a nearby station with a comparable microclimate.</p>
+        <p class="hint">Search by ICAO or FAA identifier, airport name or city — any airport, private fields too. If the station has no usable weather history, we'll suggest a nearby station with a comparable microclimate.</p>
 
         <div class="compare-head">
           <label class="small" for="airportInput">Airport 1 <span class="compare-shade-note">(lighter bars)</span></label>
@@ -1176,7 +1177,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
   </div>
 
   <div class="sources">
-    <span class="sources-label">Data source:</span> NOAA NCEI Global Historical Climatology Network-hourly (GHCNh) station observations — <a href="https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly" target="_blank" rel="noopener">ncei.noaa.gov</a>. GHCNh is worldwide; Mexican and Canadian stations come through the same feed as US ones. Sky-condition classification (CLR/FEW/SCT/BKN/OVC/VV) is parsed directly from each station's raw hourly fields. Mexican and Canadian airport list: <a href="https://ourairports.com/data/" target="_blank" rel="noopener">OurAirports</a> (public domain).
+    <span class="sources-label">Data source:</span> NOAA NCEI Global Historical Climatology Network-hourly (GHCNh) station observations — <a href="https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly" target="_blank" rel="noopener">ncei.noaa.gov</a>. GHCNh is worldwide; Mexican and Canadian stations come through the same feed as US ones. Sky-condition classification (CLR/FEW/SCT/BKN/OVC/VV) is parsed directly from each station's raw hourly fields. Mexican and Canadian airport list, and every other airport (private US fields, the rest of the world), looked up as you type: <a href="https://ourairports.com/data/" target="_blank" rel="noopener">OurAirports</a> (public domain).
   </div>
 
   <div class="disclaimer"><span class="disclaimer-label">Disclaimer:</span> <span class="disclaimer-quote">&ldquo;There are three kinds of lies: lies, damned lies, and statistics.&rdquo;</span> &mdash; Mark Twain</div>
@@ -1424,19 +1425,45 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
         altIds(a).some(id => id.includes(q))
       ).map(a => ({ a, r: rank(a) })).sort((x, y) => x.r - y.r).map(x => x.a);
 
-      if (matches.length === 0) {
-        s.suggestionsEl.innerHTML = `<div class="suggestion-row no-match">No match in our short list — you can still type any ICAO code and click Fetch below.</div>`;
-        s.suggestionsEl.classList.add('visible');
-        return;
-      }
-
-      s.suggestionsEl.innerHTML = matches.map(a =>
+      const rowHtml = a =>
         `<div class="suggestion-row" data-idx="${AIRPORTS.indexOf(a)}">
-           <span class="code">${a.code}</span>
-           <span class="name">${a.name}${a.city ? ` (${escapeHtml(a.city)})` : ''}</span>
-         </div>`
-      ).join('');
-      s.suggestionsEl.classList.add('visible');
+           <span class="code">${escapeHtml(a.code)}</span>
+           <span class="name">${escapeHtml(a.name)}${a.city ? ` (${escapeHtml(a.city)})` : ''}</span>
+         </div>`;
+      const paint = (list, pending) => {
+        if (!list.length) {
+          s.suggestionsEl.innerHTML = pending ? `<div class="suggestion-row no-match">Searching…</div>`
+            : `<div class="suggestion-row no-match">No airport found — you can still type any ICAO code and click Fetch below.</div>`;
+        } else s.suggestionsEl.innerHTML = list.slice(0, 60).map(rowHtml).join('');
+        s.suggestionsEl.classList.add('visible');
+      };
+      const exactLocal = matches.length && rank(matches[0]) === 0;
+      paint(matches, q.length >= 3 || (!exactLocal && /^[a-z0-9]{3,4}$/.test(q)));
+
+      // v0.31 (App Conventions §3j): OurAirports (netlify/functions/ourairports.js) adds what our list doesn't have:
+      // private US fields (0CA3) and airports anywhere in the world (LOWI), by code and by name. The station is then
+      // found from the airport's position, as for every other airport.
+      const seq = s.qSeq = (s.qSeq || 0) + 1, raw = s.input.value.trim();
+      const known = a => AIRPORTS.find(x => x.code === a.icao || x.code === 'K' + a.icao || (x.faa && x.faa === a.icao));
+      const adopt = a => {
+        const k = known(a); if (k) return k;
+        const n = { code: a.icao, name: a.name, city: [a.muni, a.country].filter(Boolean).join(', '), lat: a.lat, lon: a.lon, hasHistory: true, oa: true };
+        AIRPORTS.push(n); return n;
+      };
+      const asks = [];
+      if (!exactLocal && /^[a-z0-9]{3,4}$/.test(q)) asks.push(fetch('/.netlify/functions/ourairports?id=' + encodeURIComponent(q.toUpperCase())).then(r => r.json())
+        .then(d => d.found && d.airport ? [{ icao: d.airport.icao || d.airport.local || d.airport.gps || d.airport.ident, name: d.airport.name, muni: d.airport.muni, country: d.airport.country, lat: d.airport.lat, lon: d.airport.lon, code: true }] : []).catch(() => []));
+      if (q.length >= 3) asks.push(fetch('/.netlify/functions/ourairports?q=' + encodeURIComponent(raw)).then(r => r.json()).then(d => d.rows || []).catch(() => []));
+      if (!asks.length) return;
+      Promise.all(asks).then(lists => {
+        if (s.qSeq !== seq) return;   // a newer keystroke owns the list
+        const byCode = lists.length === 2 || (lists.length === 1 && lists[0][0] && lists[0][0].code) ? lists[0] : [];
+        const byName = lists.length === 2 ? lists[1] : (byCode.length ? [] : lists[0]);
+        const top = byCode.map(adopt), more = byName.filter(a => a.lat != null).map(adopt);
+        const out = [];
+        for (const a of [...top, ...matches, ...more]) if (!out.includes(a)) out.push(a);
+        paint(out, false);
+      });
     });
 
     s.suggestionsEl.addEventListener('click', (e) => {
@@ -1713,6 +1740,13 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       // Alaska/Hawaii: typed FAA ID (YAK) or old K form (KYAK) → PAYA
       if (!exactMatch) exactMatch = AIRPORTS.find(a => a.faa && (a.faa === icao || 'K' + a.faa === icao));
       if (exactMatch) coordsToUse = { lat: exactMatch.lat, lon: exactMatch.lon };
+      // v0.31: a code our list doesn't have (0CA3, LOWI): its position from OurAirports
+      if (!exactMatch && /^[A-Z0-9]{3,4}$/.test(icao)) {
+        try {
+          const d = await (await fetch('/.netlify/functions/ourairports?id=' + encodeURIComponent(icao))).json();
+          if (d.found && d.airport && d.airport.lat != null) coordsToUse = { lat: d.airport.lat, lon: d.airport.lon };
+        } catch (e) { /* fall back to NOAA's name search below */ }
+      }
     }
 
     // Step 1: resolve candidate station(s). Coordinate-based lookups can
